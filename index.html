@@ -18,7 +18,7 @@
 <div id="out" class="script muted">Mavzuni yozing va “Ssenariy yaratish” tugmasini bosing.</div>
 <div class="actions"><button id="copy" class="alt">Nusxa olish</button><button id="download" class="alt">TXT yuklash</button><button id="save" class="alt">Tarixga saqlash</button></div>
 <h3 style="margin:22px 0 8px">Oxirgi ssenariylar</h3><div class="history" id="history"><p class="hint">Hali saqlangan ssenariy yo‘q.</p></div>
-</section></div></main><script>
+</section></div><section id="bekiuz-backup" class="panel" style="margin-top:18px"><h2>ClipForge tarixining zaxirasi</h2><p class="muted">Saqlangan ssenariylar tarixini JSON faylga yuklab oling yoki oldingi nusxadan tiklang.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="backup-export" type="button">JSON zaxira yuklab olish</button><button id="backup-import" class="alt" type="button">Zaxiradan tiklash</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><p id="backup-status" role="status" aria-live="polite" class="muted" style="min-height:20px;margin-top:12px"></p></section></main><script>
 const $=id=>document.getElementById(id);let current='';
 const money=/pul|daromad|foyda|biznes|savdo|mijoz|marketing|sotuv/i;
 const code=/kod|dastur|javascript|python|html|css|program|sayt|web/i;
@@ -67,4 +67,14 @@ function history(){let h=[];try{h=JSON.parse(localStorage.clipforgeHistory||'[]'
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function saveHistory(){if(!current)return $('status').textContent='Avval ssenariy yarating.';let h=[];try{h=JSON.parse(localStorage.clipforgeHistory||'[]')}catch(e){}h.unshift({topic:$('topic').value.trim(),date:new Date().toLocaleDateString('uz-UZ'),text:current});localStorage.clipforgeHistory=JSON.stringify(h.slice(0,8));history();$('status').textContent='Ssenariy qurilmangiz tarixiga saqlandi.'}
 $('generate').addEventListener('click',make);$('copy').addEventListener('click',copy);$('download').addEventListener('click',download);$('save').addEventListener('click',saveHistory);history();
-</script></body></html>
+</script><script>(function(){
+"use strict";
+const APP="ClipForge",$=id=>document.getElementById(id),status=$("backup-status"),file=$("backup-file");
+const safeParse=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback));return value===null?fallback:value}catch(_){return fallback}};
+function say(message){status.textContent=message}
+function valid(data){return Array.isArray(data.history)&&data.history.length<=100&&data.history.every(x=>x&&typeof x.topic==="string"&&x.topic.length<=500&&typeof x.date==="string"&&typeof x.text==="string"&&x.text.length<=50000)}
+function save(payload){const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="bekiuz-clipforge-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
+$("backup-export").addEventListener("click",()=>{try{save({format:"bekiuz-local-backup",app:APP,version:1,exportedAt:new Date().toISOString(),data:{history:safeParse("clipforgeHistory",[])}});say("Ssenariylar tarixi zaxiralandi.")}catch(error){say("Zaxira yaratilmadi: "+error.message)}});
+$("backup-import").addEventListener("click",()=>file.click());
+file.addEventListener("change",async()=>{const selected=file.files&&file.files[0];if(!selected)return;try{if(selected.size>5*1024*1024)throw new Error("Fayl 5 MB dan kichik bo‘lishi kerak.");const payload=JSON.parse(await selected.text());if(!payload||payload.format!=="bekiuz-local-backup"||payload.app!==APP||payload.version!==1||!valid(payload.data))throw new Error("Fayl formati yoki ma’lumotlar mos emas.");if(!confirm("Mavjud ClipForge tarixi zaxiradagi ma’lumot bilan almashtirilsinmi?"))return;localStorage.setItem("clipforgeHistory",JSON.stringify(payload.data.history));say("Tarix tiklandi. Sahifa yangilanmoqda...");location.reload()}catch(error){say("Tiklash amalga oshmadi: "+error.message)}finally{file.value=""}});
+})();</script></body></html>
