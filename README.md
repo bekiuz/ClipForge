@@ -13,6 +13,8 @@ O‘zbek tilidagi qisqa video va Reels ssenariylarini tayyorlash uchun AI yordam
 - Ssenariyni nusxalash yoki TXT sifatida yuklab olish.
 - Oxirgi mavzular tarixini brauzer `localStorage` xotirasida saqlash.
 
+- Saqlangan ssenariylar tarixini JSON faylga zaxiralash va tiklash.
+
 ## Ishga tushirish
 
 `index.html` faylini brauzerda oching yoki GitHub Pages orqali joylashtiring.
